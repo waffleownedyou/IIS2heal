@@ -10,14 +10,12 @@ PowerShell scripts that check and fix the three December 2026 IIS vulnerabilitie
 
 ## Quick start
 
-Open PowerShell **as administrator** on the server and run one of these:
+> **Pinned fork.** This copy runs only from one fixed commit of `waffleownedyou/IIS2heal`, never from a branch or a short link. The wrapper downloads its step scripts from commit `ad14cd5677565b097108c131f74fbd598c8d6b80` (the same scripts as `axoncs/IIS2heal` version 1.6). See [Updating the pin](#updating-the-pin).
+
+Open PowerShell **as administrator** on the server and run this, with `<commit>` replaced by the full commit ID that holds the wrapper you reviewed (from the commit list on GitHub, not `main`):
 
 ```powershell
-# Short link (works from inside the US only)
-irm a.xon.ac/iis2heal | iex
-
-# Full address (works from anywhere)
-irm https://raw.githubusercontent.com/axoncs/IIS2heal/refs/heads/main/Secure-IISServer.ps1 | iex
+irm https://raw.githubusercontent.com/waffleownedyou/IIS2heal/<commit>/Secure-IISServer.ps1 | iex
 ```
 
 It asks two questions, so you don't need to set any variables:
@@ -29,23 +27,23 @@ Each step prints a timestamped status line, and its output shows as it runs. Ins
 
 ## The scripts
 
-The wrapper downloads the other scripts from this repository each time it runs. Each one also works on its own.
+The wrapper downloads the other scripts from the pinned commit of this repository each time it runs. Each one also works on its own.
 
-| Script | Short link | What it does | Changes the server? |
-|---|---|---|---|
-| [`Secure-IISServer.ps1`](Secure-IISServer.ps1) | `a.xon.ac/iis2heal` | Wrapper: runs the steps below in order | Through the scripts below |
-| [`Verify-CVE-2026-142748.ps1`](Verify-CVE-2026-142748.ps1) | `a.xon.ac/check2026142748` | NemesIIS check: compares .NET Framework file versions on disk with the fixed builds | No |
-| [`Remediate-CVE-2026-142748.ps1`](Remediate-CVE-2026-142748.ps1) | `a.xon.ac/fix2026142748` | NemesIIS fix: downloads the right .NET MSUs from the Microsoft Update Catalog, checks their SHA-1 and installs them | Yes |
-| [`Verify-CVE-2026-145705.ps1`](Verify-CVE-2026-145705.ps1) | `a.xon.ac/check2026145705` | IIS2Bleed check: compares the OS build with the fixed build. Also reports whether IIS is installed, the HTTP/2 and HTTP/3 settings, and any explicit `machineKey` (values are never printed). | No |
-| [`Remediate-CVE-2026-145705.ps1`](Remediate-CVE-2026-145705.ps1) | `a.xon.ac/fix2026145705` | IIS2Bleed fix: downloads the December cumulative update from the Microsoft Update Catalog, checks its SHA-1 and installs it | Yes |
-| [`Verify-CVE-2026-105519.ps1`](Verify-CVE-2026-105519.ps1) | `a.xon.ac/check2026105519` | CVE-2026-105519 check: compares the OS build with the fixed build. Also lists the `web.config` files that turn on Forms authentication or set access rules (paths only). | No |
-| [`Remediate-CVE-2026-105519.ps1`](Remediate-CVE-2026-105519.ps1) | `a.xon.ac/fix2026105519` | CVE-2026-105519 fix: downloads the December 10 out-of-band cumulative update from the Microsoft Update Catalog, checks its SHA-1 and installs it (on Server 2016, the December servicing stack first if it's missing) | Yes |
-| [`Rotate-IISMachineKey.ps1`](Rotate-IISMachineKey.ps1) | `a.xon.ac/iiskeyrotate` | Reports machine keys and connection-string passwords. Rotates the keys only after you confirm. | Only if you confirm |
+| Script | What it does | Changes the server? |
+|---|---|---|
+| [`Secure-IISServer.ps1`](Secure-IISServer.ps1) | Wrapper: runs the steps below in order | Through the scripts below |
+| [`Verify-CVE-2026-142748.ps1`](Verify-CVE-2026-142748.ps1) | NemesIIS check: compares .NET Framework file versions on disk with the fixed builds | No |
+| [`Remediate-CVE-2026-142748.ps1`](Remediate-CVE-2026-142748.ps1) | NemesIIS fix: downloads the right .NET MSUs from the Microsoft Update Catalog, checks their SHA-1 and installs them | Yes |
+| [`Verify-CVE-2026-145705.ps1`](Verify-CVE-2026-145705.ps1) | IIS2Bleed check: compares the OS build with the fixed build. Also reports whether IIS is installed, the HTTP/2 and HTTP/3 settings, and any explicit `machineKey` (values are never printed). | No |
+| [`Remediate-CVE-2026-145705.ps1`](Remediate-CVE-2026-145705.ps1) | IIS2Bleed fix: downloads the December cumulative update from the Microsoft Update Catalog, checks its SHA-1 and installs it | Yes |
+| [`Verify-CVE-2026-105519.ps1`](Verify-CVE-2026-105519.ps1) | CVE-2026-105519 check: compares the OS build with the fixed build. Also lists the `web.config` files that turn on Forms authentication or set access rules (paths only). | No |
+| [`Remediate-CVE-2026-105519.ps1`](Remediate-CVE-2026-105519.ps1) | CVE-2026-105519 fix: downloads the December 10 out-of-band cumulative update from the Microsoft Update Catalog, checks its SHA-1 and installs it (on Server 2016, the December servicing stack first if it's missing) | Yes |
+| [`Rotate-IISMachineKey.ps1`](Rotate-IISMachineKey.ps1) | Reports machine keys and connection-string passwords. Rotates the keys only after you confirm. | Only if you confirm |
 
-To run one script on its own, swap in its file name:
+To run one script on its own, use the pinned commit and swap in its file name:
 
 ```powershell
-irm https://raw.githubusercontent.com/axoncs/IIS2heal/refs/heads/main/Verify-CVE-2026-145705.ps1 | iex
+irm https://raw.githubusercontent.com/waffleownedyou/IIS2heal/ad14cd5677565b097108c131f74fbd598c8d6b80/Verify-CVE-2026-145705.ps1 | iex
 ```
 
 ### Fixed builds
@@ -137,7 +135,18 @@ Patching closes the hole. It doesn't remove an attacker who already got in. If y
 
 ## Security
 
-These scripts run as administrator or SYSTEM, and the wrapper downloads the other scripts from the `main` branch each time it runs. Anyone who can change this repository can run code on every server that runs it. Read the scripts before you run them, and keep write access to the repository and the short links limited.
+These scripts run as administrator or SYSTEM. The wrapper downloads the other scripts from one fixed commit of this fork (`$Base` in `Secure-IISServer.ps1`), so pushes to any branch, or to the upstream `axoncs/IIS2heal` repository, change nothing that runs. Content at a commit ID can't be changed afterwards. Read the scripts before you run them, and keep write access to this repository limited.
+
+### Updating the pin
+
+To take a newer upstream version:
+
+1. Review the upstream changes since the pinned commit, for example `git fetch https://github.com/axoncs/IIS2heal main` then `git diff ad14cd5 FETCH_HEAD`.
+2. Merge them into this fork and push. Note the new commit ID (call it `A`).
+3. Set `$Base` in `Secure-IISServer.ps1` to `https://raw.githubusercontent.com/waffleownedyou/IIS2heal/A`, update this README, and push again (commit `B`).
+4. Rebuild the Datto component from the new wrapper (below), and run the wrapper from commit `B`.
+
+The wrapper can't name its own commit, which is why `$Base` points at the commit before it.
 
 ## License
 

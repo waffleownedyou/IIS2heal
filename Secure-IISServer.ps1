@@ -44,8 +44,8 @@
     "broken": WAITING_FOR_REBOOT, KEYS_TO_REVIEW and ALREADY_RUNNING need a person, not a fix.
 
     In a console it asks everything it needs; no variables required. Run PowerShell as administrator, then:
-      irm a.xon.ac/iis2heal | iex          (short link; works from inside the US only)
-      irm https://raw.githubusercontent.com/axoncs/IIS2heal/refs/heads/main/Secure-IISServer.ps1 | iex
+      irm https://raw.githubusercontent.com/waffleownedyou/IIS2heal/<commit>/Secure-IISServer.ps1 | iex
+    where <commit> is the full commit ID that holds this version of the wrapper (not a branch name).
 
     Options (Datto RMM component variables; in a console they skip the matching question):
       RebootAfter = true|false      restart 5 minutes after an install that needs it (Datto default: don't restart)
@@ -55,11 +55,14 @@
       Force       = true            passed to the rotation script (rotate again, or on Server 2016/23H2)
       ResultUDF   = 1..30           write the summary line to that Datto RMM UDF
 
-    Anyone who can change the scripts in the repository can run code as SYSTEM on every server this runs on.
-    Keep the GitHub repository and the short-link service locked down.
+    The step scripts are downloaded from one fixed commit of the waffleownedyou/IIS2heal fork ($Base below),
+    never from a branch, so later pushes to any branch (or to the upstream axoncs repository) change nothing
+    that runs. To take a newer version of the step scripts, review the diff, then change the commit in $Base.
 
 .NOTES
-    Version 1.6, 2026-12-10. 1.6: RESTART_SCHEDULED (exit 0) when RebootAfter scheduled the restart, so Datto shows
+    Version 1.6-pinned, 2026-12-10: $Base pinned to commit ad14cd5 of the waffleownedyou fork (step scripts
+    identical to axoncs/IIS2heal 1.6); a.xon.ac short links removed. Otherwise the same as upstream 1.6.
+    1.6: RESTART_SCHEDULED (exit 0) when RebootAfter scheduled the restart, so Datto shows
     Success; WAITING_FOR_REBOOT (exit 2, Failure in Datto) only when nobody scheduled one. Only one run at a time
     per server (ALREADY_RUNNING); that run doesn't write the UDF, so the real result isn't overwritten.
     1.5: adds CVE-2026-105519 (IIS access bypass); one out-of-band update fixes it and
@@ -72,7 +75,8 @@
     Set the Datto component timeout to at least 120 minutes: one run can install the .NET and Windows updates.
 #>
 
-$Base = 'https://raw.githubusercontent.com/axoncs/IIS2heal/refs/heads/main'   # GitHub raw files: work from any country
+# Pinned to one commit of the fork: content at a commit ID can't change. Update only after reviewing the diff.
+$Base = 'https://raw.githubusercontent.com/waffleownedyou/IIS2heal/ad14cd5677565b097108c131f74fbd598c8d6b80'
 $Urls = @{
     CheckNemesIIS = "$Base/Verify-CVE-2026-142748.ps1"
     FixNemesIIS   = "$Base/Remediate-CVE-2026-142748.ps1"
